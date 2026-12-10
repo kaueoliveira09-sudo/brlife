@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Minha Vida</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#2a3850;--txt:#e5edf8;--mut:#8ea0ba;--ac:#38bdf8;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);height:100dvh;overflow:hidden}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header{padding:12px 14px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:18px}
+header small{color:var(--mut);display:block;font-size:12px;margin-top:2px}
+#din{font-weight:700;color:var(--ok);font-size:15px;text-align:right}
+#stats{padding:8px 14px;background:var(--card);border-top:1px solid #0003;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.st{font-size:11px;color:var(--mut)}
+.bar{height:7px;background:#0006;border-radius:5px;overflow:hidden;margin-top:2px}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
+#log{flex:1;overflow-y:auto;padding:12px 14px}
+.yh{font-weight:700;color:var(--ac);margin:14px 0 6px;font-size:14px}
+.yh span{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
+.ln{background:var(--card);padding:9px 11px;border-radius:10px;margin-bottom:5px;font-size:14px;line-height:1.35;border-left:3px solid #475569}
+.ln.g{border-color:var(--ok)}.ln.b{border-color:var(--bad)}.ln.e{border-color:var(--warn)}
+footer{background:var(--card);padding:8px 10px 12px}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+#nav button{background:var(--card2);border:0;color:var(--txt);padding:8px 2px;border-radius:10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#nav button span{font-size:20px}
+#age{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#age:disabled{opacity:.5}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.box{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:85dvh;overflow-y:auto}
+.box h3{margin-bottom:6px}
+.box p{color:var(--mut);margin-bottom:12px;line-height:1.4;font-size:14px}
+.box button,.it{display:block;width:100%;text-align:left;background:var(--card2);color:var(--txt);border:0;padding:12px;border-radius:10px;margin-bottom:7px;font-size:14px;cursor:pointer}
+.it small{display:block;color:var(--mut);margin-top:2px;font-size:12px}
+.box button:disabled{opacity:.4}
+.info{padding:8px 4px;color:var(--mut);font-size:13px}
+.box button.close{background:transparent;color:var(--mut);text-align:center}
+#start,#end{align-items:center;background:var(--bg)}
+#start .box,#end .box{border-radius:18px;margin:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:4px 0 3px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:var(--txt);font-size:15px;margin-bottom:8px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:20px;font-size:13px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div><h1 id="nome"></h1><small id="idade"></small><small id="ocup"></small></div>
+    <div id="din"></div>
+  </header>
+  <div id="stats"></div>
+  <div id="log"></div>
+  <footer>
+    <div id="nav">
+      <button onclick="sheetEscola()"><span>🎓</span>Escola</button>
+      <button onclick="sheetTrabalho()"><span>💼</span>Trabalho</button>
+      <button onclick="sheetEsporte()"><span>⚽</span>Esporte</button>
+      <button onclick="sheetRel()"><span>❤️</span>Relações</button>
+      <button onclick="sheetAtiv()"><span>🎯</span>Atividades</button>
+    </div>
+    <button id="age" onclick="proximoAno()">➕ Envelhecer 1 ano</button>
+  </footer>
+</div>
+
+<div class="ov" id="sheet"><div class="box"><h3 id="sheetT"></h3><div id="sheetB"></div><button class="close" onclick="closeSheet()">Fechar</button></div></div>
+<div class="ov" id="modal"><div class="box"><h3></h3><p></p><div class="opts"></div></div></div>
+
+<div class="ov on" id="start"><div class="box">
+  <h3>🌱 Minha Vida</h3>
+  <p>Viva uma vida inteira, ano por ano: escola, esporte, faculdade, carreira, amor e família.</p>
+  <label>Nome (deixe vazio para sortear)</label>
+  <input id="inNome" placeholder="Ex.: Kauê">
+  <label>Sobrenome (deixe vazio para sortear)</label>
+  <input id="inSob" placeholder="Ex.: Silva">
+  <label>Você nasce como</label>
+  <select id="inSexo"><option value="m">Menino</option><option value="f">Menina</option></select>
+  <label>Você tem interesse em</label>
+  <select id="inAtr"><option value="f">Meninas</option><option value="m">Meninos</option><option value="a">Os dois</option></select>
+  <label>País / nacionalidade</label>
+  <select id="inPais" onchange="fillCidades()"></select>
+  <label>Cidade onde nasce</label>
+  <select id="inCidade"></select>
+  <button onclick="comecar()">👶 Nascer</button>
+  <button id="btnCont" onclick="continuar()" style="display:none">▶️ Continuar vida salva</button>
+</div></div>
+
+<div class="ov" id="end"><div class="box">
+  <h3>💀 Fim da vida</h3><p id="endTxt"></p>
+  <button onclick="novaTela()">🔄 Nova vida</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const clamp=v=>Math.max(0,Math.min(100,v));
+const money=v=>(v<0?'-':'')+'R$ '+Math.abs(Math.round(v)).toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- países, cidades e nomes ---------- */
+const PAISES={
+'Brasil':{f:'🇧🇷',c:['São Paulo','Rio de Janeiro','Brasília','Belo Horizonte','Salvador','Curitiba','Londrina','Maringá','Porto Alegre','Recife','Fortaleza','Manaus','Goiânia','Florianópolis'],
+ m:['Lucas','Pedro','Gabriel','João','Mateus','Rafael','Bruno','Thiago','Felipe','Caio','Kauê','Davi'],
+ w:['Ana','Maria','Julia','Beatriz','Camila','Larissa','Fernanda','Isabela','Laura','Carla','Sofia','Helena'],
+ s:['Silva','Santos','Oliveira','Souza','Lima','Pereira','Costa','Almeida','Ferreira','Rocha']},
+'Portugal':{f:'🇵🇹',c:['Lisboa','Porto','Braga','Coimbra','Faro','Funchal'],
+ m:['Tiago','Diogo','Rui','Miguel','André','Nuno','Duarte','Francisco'],
+ w:['Inês','Marta','Catarina','Joana','Mariana','Beatriz','Rita','Sara'],
+ s:['Ferreira','Martins','Fernandes','Gomes','Lopes','Marques','Carvalho','Teixeira']},
+'Estados Unidos':{f:'🇺🇸',c:['Nova York','Los Angeles','Chicago','Houston','Miami','San Francisco','Seattle','Las Vegas'],
+ m:['James','Michael','Ethan','Jacob','Daniel','Logan','Ryan','Tyler'],
+ w:['Emma','Olivia','Sophia','Emily','Ava','Madison','Hannah','Chloe'],
+ s:['Smith','Johnson','Williams','Brown','Miller','Davis','Wilson','Anderson']},
+'Reino Unido':{f:'🇬🇧',c:['Londres','Manchester','Liverpool','Birmingham','Edimburgo','Glasgow','Cardiff'],
+ m:['Oliver','George','Harry','Jack','Charlie','Thomas','Oscar','Henry'],
+ w:['Amelia','Isla','Poppy','Grace','Lily','Freya','Ella','Charlotte'],
+ s:['Taylor','Jones','Evans','Walker','Wright','Thompson','Roberts','Clarke']},
+'Argentina':{f:'🇦🇷',c:['Buenos Aires','Córdoba','Rosário','Mendoza','La Plata','Mar del Plata'],
+ m:['Mateo','Santiago','Joaquín','Facundo','Nicolás','Lautaro','Franco','Tomás'],
+ w:['Valentina','Camila','Martina','Lucía','Agustina','Julieta','Florencia','Milagros'],
+ s:['González','Rodríguez','Fernández','López','Martínez','Sánchez','Romero','Díaz']},
+'México':{f:'🇲🇽',c:['Cidade do México','Guadalajara','Monterrey','Puebla','Cancún','Tijuana'],
+ m:['Santiago','Diego','Emiliano','Alejandro','Carlos','Luis','Sebastián','Iker'],
+ w:['Regina','Ximena','Valeria','Fernanda','Renata','Daniela','Mariana','Paola'],
+ s:['Hernández','García','Martínez','López','Ramírez','Flores','Cruz','Morales']},
+'Espanha':{f:'🇪🇸',c:['Madri','Barcelona','Valência','Sevilha','Bilbao','Málaga'],
+ m:['Hugo','Pablo','Álvaro','Adrián','Javier','Sergio','Marcos','Iván'],
+ w:['Lucía','Paula','Carmen','Sara','Alba','Noa','Claudia','Irene'],
+ s:['García','Fernández','Moreno','Muñoz','Álvarez','Romero','Alonso','Gutiérrez']},
+'França':{f:'🇫🇷',c:['Paris','Marselha','Lyon','Nice','Toulouse','Bordeaux'],
+ m:['Lucas','Louis','Hugo','Jules','Arthur','Nathan','Théo','Raphaël'],
+ w:['Emma','Léa','Chloé','Manon','Camille','Inès','Jade','Louise'],
+ s:['Martin','Bernard','Dubois','Thomas','Robert','Petit','Durand','Leroy']},
+'Itália':{f:'🇮🇹',c:['Roma','Milão','Nápoles','Turim','Florença','Veneza'],
+ m:['Leonardo','Francesco','Alessandro','Lorenzo','Matteo','Andrea','Marco','Luca'],
+ w:['Sofia','Giulia','Aurora','Chiara','Alice','Giorgia','Martina','Elena'],
+ s:['Rossi','Russo','Ferrari','Esposito','Bianchi','Romano','Colombo','Ricci']},
+'Alemanha':{f:'🇩🇪',c:['Berlim','Munique','Hamburgo','Frankfurt','Colônia','Stuttgart'],
+ m:['Lukas','Finn','Jonas','Leon','Felix','Maximilian','Paul','Niklas'],
+ w:['Mia','Hannah','Lena','Anna','Lea','Emilia','Clara','Laura'],
+ s:['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker']},
+'Japão':{f:'🇯🇵',c:['Tóquio','Osaka','Quioto','Yokohama','Nagoia','Sapporo'],
+ m:['Haruto','Yuto','Sota','Ren','Riku','Kaito','Hiroshi','Takumi'],
+ w:['Yui','Hina','Sakura','Aoi','Mei','Rin','Yuna','Akari'],
+ s:['Sato','Suzuki','Takahashi','Tanaka','Watanabe','Ito','Yamamoto','Nakamura']}
+};
+PAISES['Canadá']={...PAISES['Estados Unidos'],f:'🇨🇦',c:['Toronto','Montreal','Vancouver','Calgary','Ottawa','Quebec']};
+
+const SPORTS=[{n:'Futebol',e:'⚽'},{n:'Basquete',e:'🏀'},{n:'Vôlei',e:'🏐'},{n:'Natação',e:'🏊'},{n:'Judô',e:'🥋'},{n:'Tênis',e:'🎾'}];
+const COURSES=[{c:'Pedagogia',req:40,y:4},{c:'Administração',req:45,y:4},{c:'Computação',req:55,y:4},{c:'Direito',req:60,y:5},{c:'Engenharia',req:65,y:5},{c:'Medicina',req:80,y:6}];
+const JOBS=[
+ {t:'Entregador',s:20000,min:16,edu:0},
+ {t:'Atendente de loja',s:22000,min:16,edu:1},
+ {t:'Garçom',s:24000,min:16,edu:1},
+ {t:'Auxiliar administrativo',s:32000,min:18,edu:2},
+ {t:'Eletricista',s:38000,min:18,edu:2},
+ {t:'Policial',s:50000,min:21,edu:2,fit:50},
+ {t:'Chef de cozinha',s:55000,min:21,edu:2,sm:50},
+ {t:'Professor',s:55000,min:22,deg:'Pedagogia'},
+ {t:'Gerente',s:90000,min:22,deg:'Administração'},
+ {t:'Programador',s:110000,min:21,deg:'Computação'},
+ {t:'Advogado',s:95000,min:23,deg:'Direito'},
+ {t:'Engenheiro',s:115000,min:23,deg:'Engenharia'},
+ {t:'Médico',s:190000,min:25,deg:'Medicina'}
+];
+const LV=['Júnior','Pleno','Sênior','Chefe'];
+const EDU=['Sem ensino formal','Ensino Fundamental','Ensino Médio','Ensino Superior'];
+
+let S=null,busy=false;
+const KEY='minhavida_v2';
+
+function nomeP(g,pais){const P=PAISES[pais];return pick(g==='m'?P.m:P.w)+' '+pick(P.s)}
+function flag(){return (PAISES[S.pais]||{}).f||''}
+
+/* ---------- utilidades ---------- */
+function up(k,v){S[k]=clamp(S[k]+v)}
+function L(t,c){let g=S.log[S.log.length-1];if(!g||g.age!==S.age){g={age:S.age,year:S.year,l:[]};S.log.push(g)}g.l.push({t,c:c||''})}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ask(title,text,opts){return new Promise(res=>{
+  const m=$('#modal');m.querySelector('h3').textContent=title;m.querySelector('p').textContent=text;
+  const b=m.querySelector('.opts');b.innerHTML='';
+  opts.forEach((o,i)=>{const x=document.createElement('button');x.textContent=o;x.onclick=()=>{m.classList.remove('on');res(i)};b.appendChild(x)});
+  m.classList.add('on');
+})}
+function sheet(title,items){
+  $('#sheetT').textContent=title;const box=$('#sheetB');box.innerHTML='';
+  items.forEach(it=>{
+    if(it.info){const d=document.createElement('div');d.className='info';d.textContent=it.label;box.appendChild(d);return}
+    const b=document.createElement('button');b.className='it';b.disabled=!!it.off;
+    b.innerHTML='<b>'+esc(it.label)+'</b>'+(it.sub?'<small>'+esc(it.sub)+'</small>':'');
+    b.onclick=()=>{closeSheet();it.fn&&it.fn();after()};
+    box.appendChild(b);
+  });
+  $('#sheet').classList.add('on');
+}
+function closeSheet(){$('#sheet').classList.remove('on')}
+function after(){if(S.alive&&S.health<=0)morrer('complicações de saúde');render();if(S.alive)save()}
+
+/* ---------- início ---------- */
+function fillCidades(){
+  const p=$('#inPais').value;
+  $('#inCidade').innerHTML=PAISES[p].c.map(c=>`<option>${c}</option>`).join('');
+}
+window.onload=()=>{
+  $('#inPais').innerHTML=Object.keys(PAISES).map(p=>`<option value="${p}">${PAISES[p].f} ${p}</option>`).join('');
+  $('#inPais').value='Brasil';fillCidades();$('#inCidade').value='Curitiba';
+  if(localStorage.getItem(KEY))$('#btnCont').style.display='block';
+};
+function continuar(){try{S=JSON.parse(localStorage.getItem(KEY));$('#start').classList.remove('on');render()}catch(e){toast('Save corrompido')}}
+function novaTela(){$('#end').classList.remove('on');$('#start').classList.add('on');$('#btnCont').style.display='none'}
+function comecar(){
+  const sexo=$('#inSexo').value,atr=$('#inAtr').value,pais=$('#inPais').value,cidade=$('#inCidade').value,P=PAISES[pais];
+  const rich=pick([0,0,1,1,1,2]);
+  const sob=$('#inSob').value.trim()||pick(P.s);
+  const pn=$('#inNome').value.trim()||pick(sexo==='m'?P.m:P.w);
+  S={nome:pn+' '+sob,sob,sexo,atr,pais,cidade,age:0,year:2026,health:rnd(60,100),happy:rnd(60,100),smarts:rnd(25,85),looks:rnd(20,90),fit:rnd(30,70),
+    money:0,rich,edu:0,fails:0,school:null,degree:null,job:null,sport:null,retired:false,pension:0,
+    mae:{n:pick(P.w)+' '+sob,rel:rnd(60,100),pa:rnd(22,36),alive:true},
+    pai:{n:pick(P.m)+' '+sob,rel:rnd(50,100),pa:rnd(23,40),alive:true},
+    friends:rnd(30,70),partner:null,married:false,kids:[],cands:null,log:[],done:{},seen:[],alive:true};
+  L(`🍼 Você nasceu em ${cidade}, ${pais} ${P.f}, filho(a) de ${S.mae.n} e ${S.pai.n}. Sua família é ${['pobre','de classe média','rica'][rich]}.`,'g');
+  $('#start').classList.remove('on');save();render();
+}
+
+/* ---------- renderização ---------- */
+function ocup(){
+  if(!S.alive)return 'Falecido';
+  if(S.job)return jobTitle(S.job);
+  if(S.school)return S.school.name;
+  if(S.retired)return 'Aposentado';
+  return S.age<4?'Criança':'Desempregado';
+}
+function render(){
+  $('#nome').textContent=S.nome;
+  $('#idade').textContent=`${S.age} anos · ${S.year}`+(S.sport?` · ${S.sport.e}`:'');
+  $('#ocup').textContent=`${flag()} ${S.cidade} · ${ocup()}`;
+  $('#din').textContent=money(S.money);
+  const cfg=[['health','❤️ Saúde'],['happy','😊 Felicidade'],['smarts','🧠 Inteligência'],['looks','✨ Aparência'],['fit','💪 Forma']];
+  $('#stats').innerHTML=cfg.map(([k,n])=>{const v=Math.round(S[k]);const c=v>60?'#34d399':v>30?'#fbbf24':'#f87171';
+    return `<div class="st">${n} ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}).join('');
+  $('#log').innerHTML=S.log.map(g=>`<div class="yh">Idade ${g.age}<span>${g.year}</span></div>`+g.l.map(x=>`<div class="ln ${x.c}">${esc(x.t)}</div>`).join('')).join('');
+  const lg=$('#log');lg.scrollTop=lg.scrollHeight;
+  $('#age').disabled=!S.alive||busy;
+}
+
+/* ---------- avanço de ano ---------- */
+async function proximoAno(){
+  if(busy||!S.alive)return;busy=true;$('#age').disabled=true;
+  try{
+    S.age++;S.year++;S.done={};
+    L(`🎂 Você fez ${S.age} anos.`);
+    marcos();envelhecer();escola();esporte();financas();trabalho();familia();
+    if(S.alive)await eventos();
+    if(S.alive)mortalidade();
+  }catch(e){console.error(e)}
+  busy=false;after();
+}
+function marcos(){
+  const m={1:'Você deu os primeiros passos.',2:'Você falou suas primeiras palavras.',3:'Você começou a fazer amiguinhos.',16:'Agora você já pode trabalhar e namorar.'};
+  if(m[S.age])L(m[S.age]);
+  if(S.age===18){L('🔑 Maioridade! Agora você decide seu caminho: faculdade, trabalho...','g');
+    const h=[0,15000,80000][S.rich];if(h){S.money+=h;L(`Seus pais te deram ${money(h)} para começar a vida.`,'g')}}
+  if(S.age===65&&!S.job){S.retired=true;S.pension=S.pension||24000;L('👴 Você se aposentou e passou a receber uma pensão.')}
+}
+function envelhecer(){
+  if(S.age>30)up('health',-rnd(0,1));
+  if(S.age>50)up('health',-rnd(0,2));
+  if(S.age>70)up('health',-rnd(1,3));
+  if(S.fit>65)up('health',1);
+  if(S.fit<25)up('health',-2);
+  if(S.age>25)up('fit',-(S.age>40?3:1));
+  if(S.age>35)up('looks',-rnd(0,2));
+  if(S.age>60)up('looks',-2);
+  up('happy',rnd(-2,2));
+}
+
+/* ---------- escola ---------- */
+function nota(){return clamp(S.smarts*.7+(S.done.study?12:0)+rnd(-14,14))}
+function escola(){
+  const a=S.age,sc=S.school;
+  if(sc){
+    if(sc.uni){
+      sc.y++;const g=nota();up('smarts',2);
+      L(`📚 Faculdade de ${sc.course}: ${sc.y}º ano (nota ${Math.round(g)}).`);
+      if(g<30){L('Você reprovou em várias matérias e repetiu o ano.','b');sc.y--;up('happy',-6)}
+      if(sc.y>=sc.total){S.edu=3;S.degree=sc.course;S.school=null;L(`🎓 Você se formou em ${sc.course}!`,'g');up('happy',12)}
+    }else if(sc.sup){
+      S.edu=sc.target;S.school=null;L(`📜 Você concluiu o supletivo (${EDU[S.edu]}).`,'g');up('happy',6);
+    }else{
+      const g=nota();up('smarts',1);
+      L(`📚 ${sc.name}: nota final ${Math.round(g)}.`,g>=85?'g':g<35?'b':'');
+      if(g<35){S.fails++;up('happy',-4);L('Você ficou de recuperação.','b')}
+      if(g>=85)up('happy',3);
+    }
+  }
+  if(a===4)S.school={name:'Pré-escola'},L('🏫 Você começou na pré-escola.');
+  else if(a===6)S.school={name:'Ensino Fundamental I'},L('🏫 Você começou o Ensino Fundamental.');
+  else if(a===11&&S.school)S.school={name:'Ensino Fundamental II'};
+  else if(a===15&&S.school){
+    if(S.fails<3){S.edu=1;S.fails=0;S.school={name:'Ensino Médio'};L('🎒 Você terminou o Fundamental e começou o Ensino Médio.','g')}
+    else{S.school=null;L('Você repetiu demais e não concluiu o Fundamental. Faça o supletivo.','b')}
+  }
+  else if(a===18&&S.school&&S.school.name==='Ensino Médio'){
+    if(S.fails<3){S.edu=2;S.fails=0;S.school=null;L('🎓 Formatura do Ensino Médio!','g');up('happy',8)}
+    else{S.school=null;L('Você não concluiu o Ensino Médio. Dá para fazer o supletivo.','b')}
+  }
+}
+function sheetEscola(){
+  if(!S.alive)return;
+  const it=[{info:1,label:'Escolaridade: '+EDU[S.edu]+(S.degree?' em '+S.degree:'')}];
+  if(S.age<4)it.push({info:1,label:'Você ainda é um bebê.'});
+  const sc=S.school;
+  if(sc){
+    it.push({info:1,label:'Estudando: '+sc.name+(sc.uni?` (${sc.y}/${sc.total} anos)`:'')});
+    if(S.age>=6)it.push({label:'📖 Estudar mais este ano',sub:'Melhora as notas e a inteligência',off:S.done.study,fn:()=>{S.done.study=1;up('smarts',4);up('happy',-2);L('Você se dedicou aos estudos.')}});
+    if(sc.uni)it.push({label:'🚪 Abandonar a faculdade',fn:()=>{S.school=null;up('happy',-5);L('Você largou a faculdade.','b')}});
+  }
+  if(!sc&&S.age>=16&&S.edu<2)it.push({label:'📜 Fazer supletivo',sub:'Conclui o próximo nível em 1 ano',fn:()=>{S.school={name:'Supletivo',sup:1,target:S.edu+1};L('Você se matriculou no supletivo.')}});
+  if(!sc&&S.age>=18&&S.edu===2){
+    it.push({info:1,label:'Faculdade pública exige boas notas (vestibular, 1 tentativa por ano). A particular custa R$ 20.000/ano.'});
+    COURSES.forEach(c=>{
+      it.push({label:`🏛️ ${c.c} (pública)`,sub:`${c.y} anos · exige inteligência ~${c.req}`,off:S.done.vest,fn:()=>{
+        S.done.vest=1;
+        if(S.smarts+rnd(-15,15)+(S.done.study?8:0)>=c.req){S.school={name:'Faculdade de '+c.c,uni:1,course:c.c,y:0,total:c.y,priv:false};L(`🎉 Você passou em ${c.c} na federal!`,'g');up('happy',10)}
+        else{L(`Você não passou no vestibular de ${c.c}.`,'b');up('happy',-5)}}});
+      it.push({label:`💳 ${c.c} (particular)`,sub:`${c.y} anos · R$ 20.000/ano`,fn:()=>{S.school={name:'Faculdade de '+c.c,uni:1,course:c.c,y:0,total:c.y,priv:true};L(`Você se matriculou em ${c.c} numa faculdade particular.`,'g')}});
+    });
+  }
+  sheet('🎓 Escola',it);
+}
+
+/* ---------- trabalho ---------- */
+function jobTitle(j){return j.deg?`${j.t} ${LV[j.lvl]}`:j.t}
+function jobSal(j){
+  if(j.pro)return Math.round(30000+Math.pow(S.sport?S.sport.skill:60,2)*28);
+  return Math.round(j.s*(1+.3*j.lvl)*(1+.01*Math.min(j.years,20)));
+}
+function financas(){
+  let inc=0,exp=0;
+  if(S.job)inc+=jobSal(S.job);
+  if(S.pension)inc+=S.pension;
+  if(S.age>=18){exp=S.age<21?8000:18000;if(S.married)exp+=6000}
+  exp+=S.kids.filter(k=>k.age<18).length*12000;
+  if(S.school&&S.school.uni&&S.school.priv)exp+=20000;
+  S.money+=inc-exp;
+  if(inc||exp)L(`💰 Ganhos: ${money(inc)} · Gastos: ${money(exp)} · Saldo: ${money(S.money)}`);
+  if(S.money<0){up('happy',-6);L('⚠️ Você está no vermelho.','b')}
+}
+function trabalho(){
+  const j=S.job;if(!j)return;
+  j.years++;
+  if(j.pro){
+    if(S.age>=34&&(rnd(1,100)<=20+(S.age-34)*10||S.health<30)){S.job=null;L('🏅 Você se aposentou do esporte profissional.','g')}
+    return;
+  }
+  if(S.age>=65){S.pension=Math.round(jobSal(j)*.7);S.job=null;S.retired=true;L(`👴 Você se aposentou! Pensão de ${money(S.pension)} por ano.`,'g');return}
+  const perf=clamp(rnd(35,75)+(S.done.work?18:0)+(S.smarts-50)/4);
+  if(perf>70&&j.deg&&j.lvl<3&&rnd(1,100)<=40){j.lvl++;L(`📈 Promoção! Agora você é ${jobTitle(j)}.`,'g');up('happy',8)}
+  else if(perf>70&&!j.deg&&rnd(1,100)<=25){j.s*=1.1;L('Você ganhou um aumento.','g')}
+  else if(perf<35&&rnd(1,100)<=45){L(`Você foi demitido do emprego de ${j.t}.`,'b');S.job=null;up('happy',-8)}
+}
+function sheetTrabalho(){
+  if(!S.alive)return;
+  const it=[];
+  if(S.job){
+    it.push({info:1,label:`${jobTitle(S.job)} · ${money(jobSal(S.job))}/ano · ${S.job.years} ano(s) de casa`});
+    it.push({label:'🔥 Fazer hora extra',sub:'Melhora o desempenho, cansa',off:S.done.work||S.job.pro,fn:()=>{S.done.work=1;up('health',-2);up('happy',-2);L('Você fez muita hora extra este ano.')}});
+    it.push({label:'🚪 Pedir demissão',fn:()=>{L(`Você pediu demissão de ${S.job.t}.`);S.job=null}});
+  }else{
+    if(S.age<16)it.push({info:1,label:'Você só pode trabalhar a partir dos 16 anos.'});
+    JOBS.forEach(j=>{
+      if(S.age<j.min&&S.age>=16&&!j.deg)return;
+      if(j.deg&&S.degree!==j.deg)return;
+      let off=false,why=`Salário base ${money(j.s)}/ano`;
+      if(S.age<j.min){off=true;why=`Idade mínima: ${j.min}`}
+      else if(S.edu<(j.edu||0)){off=true;why='Exige '+EDU[j.edu]}
+      else if(j.fit&&S.fit<j.fit){off=true;why=`Exige forma ${j.fit}+`}
+      else if(j.sm&&S.smarts<j.sm){off=true;why=`Exige inteligência ${j.sm}+`}
+      if(S.age<16)off=true;
+      if(S.done['j'+j.t]){off=true;why='Já tentou este ano'}
+      it.push({label:'💼 '+j.t,sub:why,off,fn:()=>candidatar(j)});
+    });
+  }
+  sheet('💼 Trabalho',it);
+}
+function candidatar(j){
+  S.done['j'+j.t]=1;
+  let chance=45+(S.smarts-50)/2+S.looks/10+S.edu*3;
+  if(j.deg)chance=75;if(!j.edu&&!j.deg)chance=85;
+  if(rnd(1,100)<=clamp(chance)){S.job={t:j.t,s:j.s,deg:!!j.deg,lvl:0,years:0};L(`💼 Você foi contratado como ${j.t}!`,'g');up('happy',6)}
+  else{L(`Você se candidatou a ${j.t}, mas não foi aprovado.`,'b');up('happy',-2)}
+}
+
+/* ---------- esporte ---------- */
+function esporte(){
+  const sp=S.sport;if(!sp||S.age<6)return;
+  sp.skill=clamp(sp.skill+rnd(0,3)+Math.floor(S.fit/30)+(S.done.train?6:0));
+  up('fit',S.done.train?5:1);
+  const sc=sp.skill+rnd(-20,20);
+  if(sc>100)L(`🏆 Você foi campeão no ${sp.n} este ano!`,'g'),up('happy',8);
+  else if(sc>80)L(`🥈 Você subiu ao pódio no ${sp.n}.`,'g'),up('happy',4);
+  else if(sc>55)L(`${sp.e} Boa temporada de ${sp.n}.`);
+  if(rnd(1,100)<=5+(S.fit<40?6:0)){up('health',-rnd(5,15));L('🤕 Você se machucou treinando.','b')}
+}
+function sheetEsporte(){
+  if(!S.alive)return;
+  if(S.age<6)return sheet('⚽ Esporte',[{info:1,label:'Você é pequeno demais para praticar esportes.'}]);
+  const it=[];
+  if(!S.sport){
+    SPORTS.forEach(s=>it.push({label:`${s.e} ${s.n}`,sub:'Começar a praticar',fn:()=>{S.sport={n:s.n,e:s.e,skill:rnd(10,30)};L(`${s.e} Você começou a praticar ${s.n}.`,'g');up('happy',4)}}));
+  }else{
+    const sp=S.sport,pro=S.job&&S.job.pro;
+    it.push({info:1,label:`${sp.e} ${sp.n} · Nível ${Math.round(sp.skill)}/100`+(pro?' · PROFISSIONAL':'')});
+    it.push({label:'🔥 Treinar pesado este ano',sub:'+habilidade e forma',off:S.done.train,fn:()=>{S.done.train=1;up('health',-1);L('Você treinou pesado.')}});
+    if(!pro)it.push({label:'🏆 Tentar carreira profissional',sub:'Precisa: 16+ anos, nível 65+ e não ter emprego',off:S.age<16||sp.skill<65||!!S.job||S.done.pro,fn:()=>{
+      S.done.pro=1;
+      if(rnd(1,100)<=(sp.skill-50)*1.8){S.job={t:`Atleta profissional de ${sp.n}`,pro:1,lvl:0,years:0};L(`🏅 Você assinou contrato profissional de ${sp.n}!`,'g');up('happy',15)}
+      else{L('Os clubes não se interessaram desta vez.','b');up('happy',-4)}}});
+    it.push({label:'🛑 Parar de praticar',off:pro,fn:()=>{L(`Você largou o ${sp.n}.`);S.sport=null}});
+  }
+  sheet('⚽ Esporte',it);
+}
+
+/* ---------- família e relações ---------- */
+function pLabel(){const p=S.partner;return S.married?(p.g==='f'?'Esposa':'Esposo'):(p.g==='f'?'Namorada':'Namorado')}
+function familia(){
+  ['mae','pai'].forEach(k=>{
+    const p=S[k];if(!p.alive)return;const idade=p.pa+S.age;
+    if(idade>62&&Math.random()<(idade-62)*.012+.003){p.alive=false;up('happy',-14);L(`💔 ${p.n} faleceu aos ${idade} anos.`,'b')}
+    else p.rel=clamp(p.rel-rnd(0,4));
+  });
+  S.friends=clamp(S.friends-rnd(0,3));
+  S.kids.forEach(k=>k.age++);
+  if(S.partner){
+    S.partner.age++;S.partner.love=clamp(S.partner.love-rnd(0,6));
+    if(S.partner.love<20&&rnd(1,100)<=50){
+      if(S.married){const l=Math.max(0,S.money*.4);S.money-=l;S.married=false;L(`💔 Você se divorciou de ${S.partner.n}. Perdeu ${money(l)}.`,'b')}
+      else L(`💔 ${S.partner.n} terminou o namoro.`,'b');
+      S.partner=null;up('happy',-12);
+    }
+  }
+}
+function gerarCands(){
+  if(S.cands&&S.cands.age===S.age)return;
+  const lo=S.age<18?Math.max(16,S.age-2):Math.max(16,S.age-3);
+  const hi=S.age<18?Math.min(17,S.age+2):S.age+5;
+  const nomes=Object.keys(PAISES),list=[];
+  for(let i=0;i<5;i++){
+    const g=S.atr==='a'?pick(['m','f']):S.atr;
+    const pp=Math.random()<.8?S.pais:pick(nomes);
+    list.push({n:nomeP(g,pp),g,pais:pp,age:rnd(lo,Math.max(lo,hi)),looks:rnd(25,95),smarts:rnd(25,95),tried:false});
+  }
+  S.cands={age:S.age,list};
+}
+function sheetParceiros(){
+  gerarCands();
+  const it=[{info:1,label:'Escolha com quem tentar ficar. Você só pode tentar uma pessoa por ano.'}];
+  S.cands.list.forEach((c,i)=>{
+    it.push({label:`${c.g==='m'?'👨':'👩'} ${c.n}`,
+      sub:`${c.age} anos · ${PAISES[c.pais].f} ${c.pais} · ✨ ${c.looks}% · 🧠 ${c.smarts}%`+(c.tried?' · já tentou':''),
+      off:S.done.date||c.tried,fn:()=>tentarParceiro(i)});
+  });
+  sheet('💘 Procurar parceiro(a)',it);
+}
+function tentarParceiro(i){
+  const c=S.cands.list[i];S.done.date=1;c.tried=true;
+  const chance=clamp(35+S.looks*.4+S.friends/10+(S.smarts-50)*.1-(c.looks-50)*.3);
+  if(rnd(1,100)<=chance){
+    S.partner={n:c.n,g:c.g,pais:c.pais,age:c.age,looks:c.looks,smarts:c.smarts,love:rnd(50,80)};
+    L(`💘 Você começou a namorar ${c.n}${c.pais!==S.pais?' ('+c.pais+')':''}.`,'g');up('happy',10);
+  }else{L(`${c.n} não correspondeu aos seus sentimentos.`,'b');up('happy',-3)}
+}
+function sheetRel(){
+  if(!S.alive)return;
+  const it=[];
+  [['mae','Mãe'],['pai','Pai']].forEach(([k,nm])=>{
+    const p=S[k];
+    if(!p.alive)return it.push({info:1,label:`✝️ ${nm}: ${p.n} (falecido)`});
+    it.push({label:`👪 Passar tempo com ${nm}`,sub:`${p.n} · ${p.pa+S.age} anos · relação ${Math.round(p.rel)}%`,off:S.done['f'+k],fn:()=>{S.done['f'+k]=1;p.rel=clamp(p.rel+12);up('happy',3);L(`Você passou um tempo com ${p.n}.`)}});
+  });
+  it.push({label:'🧑‍🤝‍🧑 Sair com os amigos',sub:`Amizades: ${Math.round(S.friends)}%`,off:S.done.fr||S.age<3,fn:()=>{S.done.fr=1;S.friends=clamp(S.friends+10);up('happy',6);if(S.age>=15)up('health',-1);L('Você se divertiu com os amigos.')}});
+  if(S.age>=16){
+    if(!S.partner){
+      it.push({label:'💘 Procurar um(a) parceiro(a)',sub:'Veja uma lista de pessoas e escolha',off:S.done.date,fn:()=>setTimeout(sheetParceiros,0)});
+    }else{
+      const p=S.partner;
+      it.push({info:1,label:`${S.married?'💍':'💑'} ${pLabel()}: ${p.n} · ${p.age} anos · ${PAISES[p.pais]?PAISES[p.pais].f:''} · amor ${Math.round(p.love)}%`});
+      it.push({label:'🌹 Sair com '+p.n,off:S.done.pd,fn:()=>{S.done.pd=1;p.love=clamp(p.love+12);up('happy',5);L(`Você teve um ano romântico com ${p.n}.`)}});
+      if(!S.married)it.push({label:'💍 Pedir em casamento',sub:'Custa R$ 8.000 · exige amor 60%+ e 18+ anos',off:S.age<18||p.love<60||S.done.prop,fn:()=>{
+        S.done.prop=1;
+        if(rnd(1,100)<=p.love){S.married=true;S.money-=8000;L(`💒 ${p.n} aceitou! Vocês se casaram.`,'g');up('happy',15)}
+        else{L(`${p.n} recusou o pedido.`,'b');up('happy',-10)}}});
+      it.push({label:'👶 Ter um filho',sub:'Idade entre 20 e 45 · custa R$ 12.000/ano até os 18',off:S.age<20||S.age>45||S.kids.length>=5||S.done.kid||p.love<40,fn:()=>{
+        S.done.kid=1;const g=pick(['m','f']);const k={n:pick(PAISES[S.pais][g==='m'?'m':'w'])+' '+S.sob,age:0};S.kids.push(k);L(`👶 Nasceu ${k.n}, seu filho(a)!`,'g');up('happy',12)}});
+      it.push({label:S.married?'💔 Pedir divórcio':'💔 Terminar o namoro',fn:()=>{
+        if(S.married){const l=Math.max(0,S.money*.4);S.money-=l;L(`Você se divorciou de ${p.n}. Perdeu ${money(l)}.`,'b')}
+        else L(`Você terminou com ${p.n}.`,'b');
+        S.partner=null;S.married=false;up('happy',-8)}});
+    }
+  }
+  if(S.kids.length)it.push({info:1,label:'Filhos: '+S.kids.map(k=>`${k.n} (${k.age})`).join(', ')});
+  sheet('❤️ Relações',it);
+}
+
+/* ---------- atividades ---------- */
+const ACTS=[
+ {id:'gym',t:'🏋️ Academia',min:14,cost:1500,sub:'+forma, +saúde',fn:()=>{up('fit',9);up('health',3);L('Você malhou bastante este ano.')}},
+ {id:'diet',t:'🥗 Dieta saudável',min:10,cost:0,sub:'+saúde',fn:()=>{up('health',4);up('fit',2);L('Você cuidou da alimentação.')}},
+ {id:'read',t:'📕 Ler livros',min:8,cost:0,sub:'+inteligência',fn:()=>{up('smarts',3);up('happy',1);L('Você leu bons livros.')}},
+ {id:'med',t:'🧘 Meditar',min:10,cost:0,sub:'+felicidade',fn:()=>{up('happy',6);up('health',2);L('Você meditou e se sentiu em paz.')}},
+ {id:'doc',t:'🩺 Ir ao médico',min:0,cost:500,sub:'+saúde',fn:()=>{up('health',12);L('Você fez um check-up completo.')}},
+ {id:'ther',t:'🛋️ Terapia',min:15,cost:3000,sub:'+felicidade',fn:()=>{up('happy',9);L('A terapia te ajudou bastante.')}},
+ {id:'vol',t:'🤝 Trabalho voluntário',min:14,cost:0,sub:'+felicidade, +amizades',fn:()=>{up('happy',5);S.friends=clamp(S.friends+3);L('Você ajudou pessoas como voluntário.','g')}},
+ {id:'trip',t:'✈️ Viajar',min:18,cost:6000,sub:'+felicidade',fn:()=>{up('happy',12);L('Você fez uma viagem incrível.','g')}},
+ {id:'lot',t:'🎟️ Jogar na loteria',min:18,cost:100,sub:'Chance mínima de ganhar R$ 500.000',fn:()=>{if(Math.random()<.003){S.money+=500000;up('happy',30);L('🤑 VOCÊ GANHOU NA LOTERIA! R$ 500.000!','g')}else L('Você não ganhou na loteria.')}},
+ {id:'plas',t:'💉 Cirurgia plástica',min:18,cost:15000,sub:'+aparência (tem risco)',fn:()=>{if(rnd(1,100)<=8){up('looks',-10);up('health',-20);L('A cirurgia deu errado!','b')}else{up('looks',12);L('Você ficou satisfeito com a cirurgia.','g')}}}
+];
+function sheetAtiv(){
+  if(!S.alive)return;
+  const it=ACTS.filter(a=>S.age>=a.min).map(a=>{
+    const c=S.age>=18?a.cost:0;
+    return {label:a.t,sub:a.sub+(c?` · ${money(c)}`:''),off:S.done[a.id]||(c>0&&S.money<c),fn:()=>{S.done[a.id]=1;S.money-=c;a.fn()}};
+  });
+  if(!it.length)it.push({info:1,label:'Você é pequeno demais para escolher atividades.'});
+  sheet('🎯 Atividades',it);
+}
+
+/* ---------- eventos aleatórios ---------- */
+const EVENTS=[
+ {id:'bully',ok:()=>S.age>=6&&S.age<=17&&S.school,title:'Valentão na escola',text:()=>'Um colega começou a te provocar no recreio.',o:[
+  {t:'Enfrentar',fn:()=>{if(rnd(1,100)<=40+S.fit/3){up('happy',5);return 'Você se impôs e ganhou respeito.'}up('health',-6);up('happy',-5);return 'Você apanhou feio.'}},
+  {t:'Ignorar',fn:()=>{up('happy',-3);return 'Você ignorou, mas ficou chateado.'}},
+  {t:'Contar à coordenação',fn:()=>{up('happy',2);return 'A escola resolveu a situação.'}}]},
+ {id:'cola',ok:()=>S.age>=11&&S.school&&!S.school.uni&&!S.school.sup,title:'Prova difícil',text:()=>'Você não estudou e o colega ao lado oferece a cola.',o:[
+  {t:'Colar',fn:()=>{if(rnd(1,100)<=35){up('happy',-6);S.fails++;return 'Foi pego! Tirou zero.'}up('smarts',-1);return 'Passou batido.'}},
+  {t:'Fazer sozinho',fn:()=>{up('smarts',2);return 'Você fez a prova com honestidade.'}}]},
+ {id:'talent',ok:()=>S.age>=7&&S.age<=17&&S.school,title:'Show de talentos',text:()=>'A escola vai fazer um show de talentos. Quer participar?',o:[
+  {t:'Participar',fn:()=>{if(rnd(1,100)<=40+S.looks/4){up('happy',10);S.friends=clamp(S.friends+8);return 'Você arrasou e ganhou fama na escola!'}up('happy',-4);return 'Deu branco no palco...'}},
+  {t:'Ficar na plateia',fn:()=>'Você assistiu aos colegas.'}]},
+ {id:'wallet',ok:()=>S.age>=10,title:'Carteira no chão',text:()=>'Você achou uma carteira com dinheiro.',o:[
+  {t:'Devolver',fn:()=>{up('happy',4);return 'O dono agradeceu muito.'}},
+  {t:'Ficar com o dinheiro',fn:()=>{const v=rnd(200,800);S.money+=v;up('happy',-2);return `Você ficou com ${money(v)}, mas a consciência pesou.`}}]},
+ {id:'party',ok:()=>S.age>=15&&S.age<=30,title:'Festa épica',text:()=>'Seus amigos te chamaram para uma festa.',o:[
+  {t:'Ir curtir',fn:()=>{up('happy',6);up('health',-3);S.friends=clamp(S.friends+6);return 'Foi uma noite memorável.'}},
+  {t:'Ficar em casa',fn:()=>{up('smarts',1);return 'Você ficou em casa descansando.'}}]},
+ {id:'puppy',once:1,ok:()=>S.age>=6&&S.age<=16,title:'Cachorrinho abandonado',text:()=>'Você encontrou um cachorro filhote na rua.',o:[
+  {t:'Adotar',fn:()=>{up('happy',10);return 'Você ganhou um melhor amigo de quatro patas!'}},
+  {t:'Deixar',fn:()=>{up('happy',-3);return 'Você seguiu seu caminho, com pena.'}}]},
+ {id:'over',ok:()=>S.job&&!S.job.pro,title:'Chefe pede hora extra',text:()=>'Seu chefe quer que você trabalhe mais por um bônus.',o:[
+  {t:'Aceitar',fn:()=>{S.money+=3000;up('happy',-4);up('health',-2);return 'Você ganhou R$ 3.000 de bônus.'}},
+  {t:'Recusar',fn:()=>'Você recusou educadamente.'}]},
+ {id:'loan',ok:()=>S.age>=18&&S.money>3000,title:'Amigo pede empréstimo',text:()=>'Um amigo pede R$ 2.000 emprestados.',o:[
+  {t:'Emprestar',fn:()=>{S.money-=2000;if(rnd(1,100)<=50){S.money+=2000;S.friends=clamp(S.friends+6);return 'Ele pagou direitinho.'}return 'Ele nunca pagou...'}},
+  {t:'Recusar',fn:()=>{S.friends=clamp(S.friends-4);return 'Seu amigo ficou chateado.'}}]},
+ {id:'fight',ok:()=>S.partner,title:'Discussão no relacionamento',text:()=>`Você e ${S.partner.n} tiveram uma discussão feia.`,o:[
+  {t:'Pedir desculpas',fn:()=>{S.partner.love=clamp(S.partner.love+5);return 'Vocês fizeram as pazes.'}},
+  {t:'Bater o pé',fn:()=>{S.partner.love=clamp(S.partner.love-15);up('happy',-4);return 'O clima ficou pesado.'}}]},
+ {id:'mid',once:1,ok:()=>S.age>=40&&S.age<=55,title:'Crise de meia-idade',text:()=>'Você sente que a vida passou rápido demais.',o:[
+  {t:'Comprar uma moto (R$ 15.000)',fn:()=>{S.money-=15000;up('happy',10);return 'Você curtiu a estrada.'}},
+  {t:'Fazer terapia (R$ 2.000)',fn:()=>{S.money-=2000;up('happy',6);return 'Você se entendeu melhor.'}},
+  {t:'Ignorar',fn:()=>{up('happy',-5);return 'Você engoliu o sentimento.'}}]},
+ {id:'burn',ok:()=>S.job&&!S.job.pro&&S.job.years>=3,title:'Esgotamento no trabalho',text:()=>'Você está exausto com a rotina.',o:[
+  {t:'Tirar férias (R$ 3.000)',fn:()=>{S.money-=3000;up('happy',9);up('health',4);return 'Você voltou renovado.'}},
+  {t:'Continuar firme',fn:()=>{up('health',-5);up('happy',-5);return 'Seu corpo sentiu o peso.'}}]},
+ {id:'flu',ok:()=>true,auto:()=>{up('health',-8);return 'Você pegou uma gripe forte.'},title:'Doença'},
+ {id:'gift',ok:()=>S.age>=18,auto:()=>{const v=rnd(1000,8000);S.money+=v;up('happy',4);return `Um parente te deu ${money(v)}.`},title:'Presente'},
+ {id:'meme',ok:()=>S.age>=12,auto:()=>{up('happy',5);S.friends=clamp(S.friends+5);return 'Um vídeo seu viralizou na internet!'},title:'Viralizou'},
+ {id:'crash',ok:()=>S.age>=18&&rnd(1,100)<=30,auto:()=>{up('health',-15);S.money-=3000;return 'Você sofreu um acidente de trânsito. Gastou R$ 3.000.'},title:'Acidente'},
+ {id:'olimp',once:1,ok:()=>S.age>=12&&S.age<=17&&S.smarts>=70&&S.school,auto:()=>{S.money+=5000;up('smarts',3);up('happy',8);return 'Você ganhou medalha na olimpíada de matemática e R$ 5.000!'},title:'Olimpíada'}
+];
+async function eventos(){
+  const n=pick([0,1,1,2]);
+  for(let i=0;i<n;i++){
+    const pool=EVENTS.filter(e=>e.ok()&&!(e.once&&S.seen.includes(e.id)));
+    if(!pool.length)break;
+    const e=pick(pool);if(e.once)S.seen.push(e.id);
+    if(e.auto){L('📌 '+e.title+': '+e.auto(),'e');continue}
+    const k=await ask(e.title,e.text(),e.o.map(c=>c.t));
+    L('📌 '+e.title+': '+e.o[k].fn(),'e');
+  }
+}
+
+/* ---------- morte ---------- */
+function mortalidade(){
+  let p=S.age<50?0.0006+(100-S.health)/100*0.003:(S.age-45)*0.0035+(100-S.health)*0.0008;
+  if(S.age>=100)p+=.4;
+  if(S.health<=0||Math.random()<p){
+    const c=S.age<18?pick(['uma doença súbita','um acidente']):S.age<60?pick(['um acidente de carro','um infarto','uma doença grave']):pick(['causas naturais','insuficiência cardíaca','complicações de saúde']);
+    morrer(c);
+  }
+}
+function morrer(c){
+  if(!S.alive)return;
+  S.alive=false;L(`💀 Você faleceu aos ${S.age} anos por ${c}.`,'b');
+  try{localStorage.removeItem(KEY)}catch(e){}
+  render();
+  const r=[`${S.nome} (${flag()} ${S.cidade}) viveu ${S.age} anos e faleceu por ${c}.`,
+    `Escolaridade: ${EDU[S.edu]}${S.degree?' em '+S.degree:''}.`,
+    S.job?`Último trabalho: ${jobTitle(S.job)}.`:S.retired?'Terminou a vida aposentado(a).':'',
+    S.sport?`Esporte: ${S.sport.n} (nível ${Math.round(S.sport.skill)}).`:'',
+    S.partner?`${pLabel()}: ${S.partner.n}.`:'',
+    `Patrimônio final: ${money(S.money)}.`,
+    S.kids.length?`Deixou ${S.kids.length} filho(s).`:'Não teve filhos.'].filter(Boolean).join('\n');
+  $('#endTxt').style.whiteSpace='pre-line';$('#endTxt').textContent=r;
+  setTimeout(()=>$('#end').classList.add('on'),900);
+}
+</script>
+</body>
+</html>
